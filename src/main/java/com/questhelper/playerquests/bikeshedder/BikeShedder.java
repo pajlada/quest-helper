@@ -30,6 +30,7 @@ import com.questhelper.collections.KeyringCollection;
 import com.questhelper.collections.TeleportCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
+import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.item.KeyringRequirement;
@@ -54,6 +55,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.or;
 
 public class BikeShedder extends BasicQuestHelper
@@ -111,6 +113,9 @@ public class BikeShedder extends BasicQuestHelper
 	private ItemRequirement dustyKeyItem;
 	private KeyringRequirement dustyKeyKeyRing;
 	private DetailedQuestStep keyringStep;
+	private DetailedQuestStep putCoinsInInventory;
+	private DetailedQuestStep youHaveCoinsInInventory;
+	private ZoneRequirement atCraftingGuildBank;
 
 	// Shortest Path
 	private DetailedQuestStep linePointsStep;
@@ -190,7 +195,6 @@ public class BikeShedder extends BasicQuestHelper
 		steps.addStep(new ZoneRequirement(new WorldPoint(2655, 3286, 0)), keyringStep);
 
 		steps.addStep(byStaircaseInSunrisePalace, goDownstairsInSunrisePalace);
-		steps.addStep(outsideLumbridge, moveToLumbridge);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3224, 3218, 0)), haveRunes);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3222, 3218, 0)), equipLightbearer);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3223, 3218, 0)), useLogOnBush);
@@ -203,6 +207,16 @@ public class BikeShedder extends BasicQuestHelper
 		steps.addStep(conditionalRequirementZoneRequirement, conditionalRequirementLookAtCoins);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3224, 3221, 0)), lookAtCooksAssistant);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3225, 3218, 0)), linePointsStep);
+
+		// Crafting guild coin
+		{
+			putCoinsInInventory = new DetailedQuestStep(this, "Put coins in your inventory.", oneCoin);
+			youHaveCoinsInInventory = new DetailedQuestStep(this, "You have coins in your inventory!", oneCoin);
+			steps.addStep(and(atCraftingGuildBank, oneCoin), youHaveCoinsInInventory);
+			steps.addStep(and(atCraftingGuildBank), putCoinsInInventory);
+		}
+
+		steps.addStep(outsideLumbridge, moveToLumbridge);
 
 		return new ImmutableMap.Builder<Integer, QuestStep>()
 			.put(-1, steps)
@@ -357,6 +371,10 @@ public class BikeShedder extends BasicQuestHelper
 		dustyKeyKeyRing = new KeyringRequirement("Dusty key (KeyRingReq)", KeyringCollection.DUSTY_KEY);
 		keyringStep = new DetailedQuestStep(this, "We need the dusty key", dustyKeyItem, dustyKeyKeyRing);
 
+		// Crafting guild coins
+		atCraftingGuildBank = new ZoneRequirement(new WorldPoint(2935, 3280, 0));
+		atCraftingGuildBank.setDisplayText("In front of crafting guild bank");
+
 		// Shortest Path
 		linePointsStep = new DetailedQuestStep(this, new WorldPoint(3219, 3192, 0), "Follow the drawn line out of Lumbridge Castle. Shortest Path should route to the start of the line.");
 		linePointsStep.setLinePoints(List.of(
@@ -390,8 +408,19 @@ public class BikeShedder extends BasicQuestHelper
 		panels.add(new PanelDetails("Ensure staircase upstairs in Sunrise Palace is highlighted", List.of(goDownstairsInSunrisePalace), List.of()));
 		panels.add(new PanelDetails("Sailing", List.of(talkToNpcOnBoat, talkToKlarenceFromShip, useSalvagingHook, useObjectOffBoat), List.of()));
 		panels.add(new PanelDetails("Key ring", List.of(keyringStep), List.of(dustyKeyItem, dustyKeyKeyRing)));
+		panels.add(new PanelDetails("Coins in inventory (crafting build)", List.of(putCoinsInInventory, youHaveCoinsInInventory), List.of(atCraftingGuildBank, oneCoin)));
 		panels.add(new PanelDetails("Shortest Path line points", List.of(linePointsStep)));
 
 		return panels;
+	}
+
+	@Override
+	public List<Requirement> getDebuggableRequirements()
+	{
+		return List.of(
+			oneCoin,
+			manyCoins,
+			atCraftingGuildBank
+		);
 	}
 }
