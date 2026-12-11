@@ -33,6 +33,7 @@ import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.npc.NpcRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.InInstanceRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -211,6 +212,7 @@ public class TheGraveyard extends BasicQuestHelper
 	private ObjectStep unlockShortcut02;
 	private ObjectStep unlockShortcut03;
 	private ObjectStep unlockShortcut04;
+	private ConditionalStep cReturnToShortcut;
 	private ZoneRequirement enterCaveZone1;
 	private ConditionalStep cEnterCaveWithShortcut;
 	private ZoneRequirement atStake4;
@@ -393,7 +395,12 @@ public class TheGraveyard extends BasicQuestHelper
 		inWeissmereTopLevelStake3Bridge2 = ZoneRequirement.square(2808, 4002, 0, 2818, 3978, 0);
 		inWeissmereTopLevelStake3Bridge3 = or(ZoneRequirement.square(2798, 3983, 0, 2792, 3967, 0), ZoneRequirement.square(2791, 3965, 0, 2817, 3977, 0));
 
-		shortcutZone1 = ZoneRequirement.square(2807, 3986, 0, 2773, 4007, 0);
+		// Kept west of the way to the third stake (x >= 2798 north of y 4000), which it used to overlap
+		shortcutZone1 = new ZoneRequirement(
+			new Zone(new WorldPoint(2773, 3986, 0), new WorldPoint(2803, 4000, 0)),
+			new Zone(new WorldPoint(2773, 4001, 0), new WorldPoint(2795, 4007, 0)),
+			new Zone(new WorldPoint(2788, 3984, 0), new WorldPoint(2803, 3985, 0))
+		);
 		shortcutZone2 = ZoneRequirement.square(2773, 3998, 0, 2775, 3997, 0);
 		shortcutZone3 = ZoneRequirement.square(2772, 4002, 0, 2768, 3988, 0);
 
@@ -429,7 +436,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToOlafToStartQuest.addDialogStep("Yes.");
 
 		// Get the parchment from the brine rat cavern if the user hasn't already brought it
-		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rate Cavern.", spade);
+		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rat Cavern.", spade);
 		digNextToWindsweptTree.setWhenToHighlight(DigStep.WhenToHighlight.OnTile);
 		var searchPainting = new ObjectStep(this, ObjectID.OLAF2_SKULL_PUZZLE_WALL, new WorldPoint(2707, 10147, 0), "Search the picture wall in the north room.");
 		var openGate = new ObjectStep(this, ObjectID.OLAF2_RUSTY_GATE_PUZZLE, new WorldPoint(2725, 10168, 0), "Open the gate on the walkway.");
@@ -480,7 +487,7 @@ public class TheGraveyard extends BasicQuestHelper
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_3,
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_4,
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_VOLF,
-		}, new WorldPoint(2759, 3974, 0), "Kill the skeleton minions. Focus the rangers first. Protect from melee helps avoid most damage.", true);
+		}, new WorldPoint(2759, 3974, 0), "Kill the Skeleton Fremenniks. Focus the rangers (level 65) first. Protect from Melee helps avoid most damage.", true);
 
 		talkToBrundtAfterFirstWeissmereVisit = new NpcStep(this, NpcID.VIKING_BRUNDT, new WorldPoint(2659, 3670, 0), "Talk to Brundt the Chieftain in the Rellekka longhall after your first visit to Weissmere.");
 		talkToBrundtAfterFirstWeissmereVisit.addDialogStep("Ask about Weissmere.");
@@ -492,6 +499,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToBrundtAfterReadingTheCaptainsLog.addDialogStep("Ask about Weissmere.");
 
 		talkToFossegrimen = new ObjectStep(this, ObjectID.VIKING_LAKE_SHRINE_ALTAR, new WorldPoint(2626, 3598, 0), "Talk to Fossegrimen south of Rellekka about the binding stakes.", captainsLog);
+		talkToFossegrimen.addDialogStep("Ask about the logbook.");
 		talkToFossegrimen.addDialogStep("So how do I stop Ræun?");
 		talkToFossegrimen.addDialogStep("Can you enchant the logbook?");
 		// talkToFossegrimen.addDialogStep("Ask about Weissmere.");
@@ -502,15 +510,16 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToBrundtAfterReadingTheCaptainsLog.addSubSteps(talkToBrundtForANewCaptainsLog);
 
 		talkToFossegrimenEnchantLog = new ObjectStep(this, ObjectID.VIKING_LAKE_SHRINE_ALTAR, new WorldPoint(2626, 3598, 0), "Ask Fossegrimen south of Rellekka to enchant your captain's log.", captainsLog);
+		talkToFossegrimenEnchantLog.addDialogStep("Ask about the logbook.");
 		talkToFossegrimenEnchantLog.addDialogStep("Can you enchant the logbook?");
 
 		makeStakes = new DetailedQuestStep(this, "Make arctic pine stakes.", captainsLogEnchanted, arcticPineLogs.highlighted(), knife.highlighted());
 
 		makeSoulEssence = new DetailedQuestStep(this, "Make soul essence by using your chisel or hammer on the soul runes. DON'T MAKE TOO MANY.", soulRunes.highlighted(), chisel.highlighted());
 
-		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
+		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 
-		var infuseStakesText = "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
+		var infuseStakesText = "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
 		infuseStakes2 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 		infuseStakes2_01 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(6).highlighted(), soulEssence.quantity(18), fireTalisman);
 		infuseStakes2_02 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(5).highlighted(), soulEssence.quantity(15), fireTalisman);
@@ -582,6 +591,13 @@ public class TheGraveyard extends BasicQuestHelper
 		// [2026-12-08T21:30:52Z 6461] varbit GRAVEYARD_ECHO_STAKED_2 (16969) 0 -> 1
 		stake2Hop1.addSubSteps(stake2Hop2, stake2Hop3, stake2Hop3, stake2Hop4, stake2Hop5, stake2Hop6, stake2Hop7, stake2Hop8, stake2Kill, stake2Plant);
 
+		// These hops are also the way to the second and third stakes, so their overlay text doesn't name a stake
+		var nextStakeText = "Kill the Skeleton captains guarding the next Echo of Ræun, then place a Binding Stake.";
+		for (var hop : List.of(stake1Hop1, stake1Hop2, stake1Hop3, stake2Hop1, stake2Hop2, stake2Hop3, stake2Hop4, stake2Hop5, stake2Hop6, stake2Hop7))
+		{
+			hop.setOverlayText(nextStakeText);
+		}
+
 		stake3Hop1 = new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
 		stake3Hop2 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_8, new WorldPoint(2806, 4002, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
 		stake3Hop3 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_9, new WorldPoint(2808, 4000, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
@@ -597,7 +613,23 @@ public class TheGraveyard extends BasicQuestHelper
 		unlockShortcut03 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_12, new WorldPoint(2773, 3997, 0), "Unlock the shortcut to the cave on Weissmere.", anyAxe);
 		unlockShortcut04 = new ObjectStep(this, ObjectID.GY_BRIDGE01_BROKEN03, new WorldPoint(2770, 3991, 0), "Unlock the shortcut to the cave on Weissmere.", anyAxe);
 		// [2026-12-08T21:45:16Z 7900] varbit GRAVEYARD_SHORTCUT_UNLOCKED (16978) 0 -> 1
-		unlockShortcut01.addSubSteps(unlockShortcut02, unlockShortcut03, unlockShortcut04);
+		// Without the shortcut, the way back to it after leaving Weissmere goes past the first three stakes again
+		cReturnToShortcut = new ConditionalStep(this, new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED01, new WorldPoint(2756, 3993, 0), ""),
+			"Go back across the wrecks past the third Echo of Ræun and unlock the shortcut to the cave.", anyAxe);
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake3Bridge2, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_1, new WorldPoint(2813, 3977, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake3Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_9, new WorldPoint(2808, 4000, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge8, new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge7, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_8, new WorldPoint(2806, 4002, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge6, new ObjectStep(this, ObjectID.GRAVEYARD_MAST_BALANCING_CLICK_1, new WorldPoint(2793, 4016, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge5, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_6, new WorldPoint(2788, 4021, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge4, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_5, new WorldPoint(2785, 4022, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge3, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_4, new WorldPoint(2778, 4025, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge2, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_3, new WorldPoint(2776, 4023, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_2, new WorldPoint(2771, 4021, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge3, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_1, new WorldPoint(2769, 4020, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge2, new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE01_VISIBLE, new WorldPoint(2766, 4017, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_13, new WorldPoint(2760, 4005, 0), ""));
+		unlockShortcut01.addSubSteps(unlockShortcut02, unlockShortcut03, unlockShortcut04, cReturnToShortcut);
 
 		var enterCave01 = new ObjectStep(this, ObjectID.GY_STAGING_DOOR, new WorldPoint(2762, 3970, 0), "");
 		var enterCave02 = new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED02, new WorldPoint(2770, 3988, 0), "");
@@ -769,6 +801,7 @@ public class TheGraveyard extends BasicQuestHelper
 		cWeissmere4.addStep(and(inWeissmereTopLevel, spyglass), climbTheMast);
 
 		steps.put(20, cWeissmere4);
+		steps.put(21, cWeissmere4);
 
 		// 20 -> 22 after finishing dialogue with the skeletons, before the actual combat
 		steps.put(22, cWeissmere4);
@@ -843,22 +876,32 @@ public class TheGraveyard extends BasicQuestHelper
 		// That would be good to do to sanity check the conditional steps
 		var cPlantStakes = new ConditionalStep(this, talkToWarriorInRellekkaToSailToWeissmere);
 
+		// The skeletons stay around for a few seconds after their captain dies, but these change right away
+		var captain1Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_1, 0);
+		var captain2Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_2, 0);
+		var captain3Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_3, 0);
+		var captain4Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_4, 0);
+		var captain5Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_5, 0);
+		var captain6Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_6, 0);
+
 		cPlantStakes.addStep(and(inWeissmereTopLevel, needShortcut, not(anyAxe)), getBronzeAxe2);
 
-		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3, anySkeletonsNearby), stake1Kill);
+		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3, anySkeletonsNearby, captain1Alive), stake1Kill);
 		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3), stake1Plant);
 
-		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8, anySkeletonsNearby), stake2Kill);
+		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8, anySkeletonsNearby, captain2Alive), stake2Kill);
 		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8), stake2Plant);
 		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge7), stake2Hop8);
 
-		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby), stake3Kill);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby, captain3Alive), stake3Kill);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3), stake3Plant);
 
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone3), unlockShortcut04);
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone2), unlockShortcut03);
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone1), unlockShortcut02);
-		cPlantStakes.addStep(and(or(needShortcut), inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
+		// The shortcut zones overlap the way to the third stake, so only unlock it after the third stake is planted
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone3), unlockShortcut04);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone2), unlockShortcut03);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone1), unlockShortcut02);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, inWeissmereTopLevel), cReturnToShortcut);
 
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge2), stake3Hop4);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge1), stake3Hop3);
@@ -881,14 +924,14 @@ public class TheGraveyard extends BasicQuestHelper
 
 		cPlantStakes.addStep(and(or(needToStake4, needToStake5, needToStake6), inWeissmereTopLevel), cEnterCaveWithShortcut);
 
-		cPlantStakes.addStep(and(or(needToStake4), atStake4, anySkeletonsNearby), stake4Kill);
+		cPlantStakes.addStep(and(or(needToStake4), atStake4, anySkeletonsNearby, captain4Alive), stake4Kill);
 		cPlantStakes.addStep(and(or(needToStake4), atStake4), stake4Plant);
 		cPlantStakes.addStep(and(or(needToStake4), inWeissmereCave), stake4Hop1);
 
 		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre02), stake5Hop4);
 		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre01), stake5Hop3);
 		cPlantStakes.addStep(and(or(needToStake5), atStake4), stake5Hop1);
-		cPlantStakes.addStep(and(or(needToStake5), atStake5, anySkeletonsNearby), stake5Kill);
+		cPlantStakes.addStep(and(or(needToStake5), atStake5, anySkeletonsNearby, captain5Alive), stake5Kill);
 		cPlantStakes.addStep(and(or(needToStake5), atStake5), stake5Plant);
 		cPlantStakes.addStep(and(or(needToStake5), inWeissmereCave), stake5Hop2);
 
@@ -896,7 +939,7 @@ public class TheGraveyard extends BasicQuestHelper
 		cPlantStakes.addStep(and(or(needToStake6), atStake6Pre01), stake6Hop3);
 		cPlantStakes.addStep(and(or(needToStake6), atStake5), stake6Hop1);
 		cPlantStakes.addStep(and(or(needToStake6), atStake5Pre02), stake6Hop2);
-		cPlantStakes.addStep(and(or(needToStake6), atStake6, anySkeletonsNearby), stake6Kill);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6, anySkeletonsNearby, captain6Alive), stake6Kill);
 		cPlantStakes.addStep(and(or(needToStake6), atStake6), stake6Plant);
 		cPlantStakes.addStep(and(or(needToStake6), inWeissmereCave), stake6Hop4);
 
@@ -947,7 +990,7 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<Requirement> getGeneralRecommended()
 	{
 		return List.of(
-			//
+			new CombatLevelRequirement(95)
 		);
 	}
 
@@ -982,8 +1025,8 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<String> getCombatRequirements()
 	{
 		return List.of(
-			"Skeleton captains (lvl 65, lvl 76)",
-			"Skeleton minions (lvl 113, lvl 128)",
+			"Skeleton captains (lvl 113, lvl 128)",
+			"Skeleton Fremenniks (lvl 65, lvl 76)",
 			"Ræun (lvl 376)"
 		);
 	}
