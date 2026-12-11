@@ -585,6 +585,13 @@ public class TheGraveyard extends BasicQuestHelper
 		// [2026-12-08T21:30:52Z 6461] varbit GRAVEYARD_ECHO_STAKED_2 (16969) 0 -> 1
 		stake2Hop1.addSubSteps(stake2Hop2, stake2Hop3, stake2Hop3, stake2Hop4, stake2Hop5, stake2Hop6, stake2Hop7, stake2Hop8, stake2Kill, stake2Plant);
 
+		// These hops are also the way to the second and third stakes, so their overlay text doesn't name a stake
+		var nextStakeText = "Kill the Skeleton captains guarding the next Echo of Ræun, then place a Binding Stake.";
+		for (var hop : List.of(stake1Hop1, stake1Hop2, stake1Hop3, stake2Hop1, stake2Hop2, stake2Hop3, stake2Hop4, stake2Hop5, stake2Hop6, stake2Hop7))
+		{
+			hop.setOverlayText(nextStakeText);
+		}
+
 		stake3Hop1 = new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
 		stake3Hop2 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_8, new WorldPoint(2806, 4002, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
 		stake3Hop3 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_9, new WorldPoint(2808, 4000, 0), "Kill the Skeleton captains guarding the Echo of Ræun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
