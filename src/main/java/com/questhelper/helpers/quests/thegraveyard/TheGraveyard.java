@@ -876,16 +876,24 @@ public class TheGraveyard extends BasicQuestHelper
 		// That would be good to do to sanity check the conditional steps
 		var cPlantStakes = new ConditionalStep(this, talkToWarriorInRellekkaToSailToWeissmere);
 
+		// The skeletons stay around for a few seconds after their captain dies, but these change right away
+		var captain1Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_1, 0);
+		var captain2Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_2, 0);
+		var captain3Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_3, 0);
+		var captain4Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_4, 0);
+		var captain5Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_5, 0);
+		var captain6Alive = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_CAPTAIN_DEAD_6, 0);
+
 		cPlantStakes.addStep(and(inWeissmereTopLevel, needShortcut, not(anyAxe)), getBronzeAxe2);
 
-		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3, anySkeletonsNearby), stake1Kill);
+		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3, anySkeletonsNearby, captain1Alive), stake1Kill);
 		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3), stake1Plant);
 
-		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8, anySkeletonsNearby), stake2Kill);
+		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8, anySkeletonsNearby, captain2Alive), stake2Kill);
 		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8), stake2Plant);
 		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge7), stake2Hop8);
 
-		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby), stake3Kill);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby, captain3Alive), stake3Kill);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3), stake3Plant);
 
 		// The shortcut zones overlap the way to the third stake, so only unlock it after the third stake is planted
@@ -916,14 +924,14 @@ public class TheGraveyard extends BasicQuestHelper
 
 		cPlantStakes.addStep(and(or(needToStake4, needToStake5, needToStake6), inWeissmereTopLevel), cEnterCaveWithShortcut);
 
-		cPlantStakes.addStep(and(or(needToStake4), atStake4, anySkeletonsNearby), stake4Kill);
+		cPlantStakes.addStep(and(or(needToStake4), atStake4, anySkeletonsNearby, captain4Alive), stake4Kill);
 		cPlantStakes.addStep(and(or(needToStake4), atStake4), stake4Plant);
 		cPlantStakes.addStep(and(or(needToStake4), inWeissmereCave), stake4Hop1);
 
 		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre02), stake5Hop4);
 		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre01), stake5Hop3);
 		cPlantStakes.addStep(and(or(needToStake5), atStake4), stake5Hop1);
-		cPlantStakes.addStep(and(or(needToStake5), atStake5, anySkeletonsNearby), stake5Kill);
+		cPlantStakes.addStep(and(or(needToStake5), atStake5, anySkeletonsNearby, captain5Alive), stake5Kill);
 		cPlantStakes.addStep(and(or(needToStake5), atStake5), stake5Plant);
 		cPlantStakes.addStep(and(or(needToStake5), inWeissmereCave), stake5Hop2);
 
@@ -931,7 +939,7 @@ public class TheGraveyard extends BasicQuestHelper
 		cPlantStakes.addStep(and(or(needToStake6), atStake6Pre01), stake6Hop3);
 		cPlantStakes.addStep(and(or(needToStake6), atStake5), stake6Hop1);
 		cPlantStakes.addStep(and(or(needToStake6), atStake5Pre02), stake6Hop2);
-		cPlantStakes.addStep(and(or(needToStake6), atStake6, anySkeletonsNearby), stake6Kill);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6, anySkeletonsNearby, captain6Alive), stake6Kill);
 		cPlantStakes.addStep(and(or(needToStake6), atStake6), stake6Plant);
 		cPlantStakes.addStep(and(or(needToStake6), inWeissmereCave), stake6Hop4);
 
