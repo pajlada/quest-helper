@@ -480,7 +480,7 @@ public class TheGraveyard extends BasicQuestHelper
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_3,
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_4,
 			NpcID.GRAVEYARD_FREMENNIK_CAPTAINS_MINIONS_VOLF,
-		}, new WorldPoint(2759, 3974, 0), "Kill the skeleton minions. Focus the rangers first. Protect from melee helps avoid most damage.", true);
+		}, new WorldPoint(2759, 3974, 0), "Kill the Skeleton Fremenniks. Focus the rangers (level 65) first. Protect from Melee helps avoid most damage.", true);
 
 		talkToBrundtAfterFirstWeissmereVisit = new NpcStep(this, NpcID.VIKING_BRUNDT, new WorldPoint(2659, 3670, 0), "Talk to Brundt the Chieftain in the Rellekka longhall after your first visit to Weissmere.");
 		talkToBrundtAfterFirstWeissmereVisit.addDialogStep("Ask about Weissmere.");
@@ -982,8 +982,8 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<String> getCombatRequirements()
 	{
 		return List.of(
-			"Skeleton captains (lvl 65, lvl 76)",
-			"Skeleton minions (lvl 113, lvl 128)",
+			"Skeleton captains (lvl 113, lvl 128)",
+			"Skeleton Fremenniks (lvl 65, lvl 76)",
 			"Ræun (lvl 376)"
 		);
 	}
