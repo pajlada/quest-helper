@@ -866,10 +866,11 @@ public class TheGraveyard extends BasicQuestHelper
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby), stake3Kill);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3), stake3Plant);
 
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone3), unlockShortcut04);
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone2), unlockShortcut03);
-		cPlantStakes.addStep(and(or(needShortcut), shortcutZone1), unlockShortcut02);
-		cPlantStakes.addStep(and(or(needShortcut), inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
+		// The shortcut zones overlap the way to the third stake, so only unlock it after the third stake is planted
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone3), unlockShortcut04);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone2), unlockShortcut03);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone1), unlockShortcut02);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
 
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge2), stake3Hop4);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge1), stake3Hop3);
