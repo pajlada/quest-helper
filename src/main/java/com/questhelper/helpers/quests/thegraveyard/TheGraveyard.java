@@ -33,6 +33,7 @@ import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.npc.NpcRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.InInstanceRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -947,7 +948,7 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<Requirement> getGeneralRecommended()
 	{
 		return List.of(
-			//
+			new CombatLevelRequirement(95)
 		);
 	}
 
