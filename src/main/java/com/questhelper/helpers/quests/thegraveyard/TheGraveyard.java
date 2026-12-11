@@ -212,6 +212,7 @@ public class TheGraveyard extends BasicQuestHelper
 	private ObjectStep unlockShortcut02;
 	private ObjectStep unlockShortcut03;
 	private ObjectStep unlockShortcut04;
+	private ConditionalStep cReturnToShortcut;
 	private ZoneRequirement enterCaveZone1;
 	private ConditionalStep cEnterCaveWithShortcut;
 	private ZoneRequirement atStake4;
@@ -394,7 +395,12 @@ public class TheGraveyard extends BasicQuestHelper
 		inWeissmereTopLevelStake3Bridge2 = ZoneRequirement.square(2808, 4002, 0, 2818, 3978, 0);
 		inWeissmereTopLevelStake3Bridge3 = or(ZoneRequirement.square(2798, 3983, 0, 2792, 3967, 0), ZoneRequirement.square(2791, 3965, 0, 2817, 3977, 0));
 
-		shortcutZone1 = ZoneRequirement.square(2807, 3986, 0, 2773, 4007, 0);
+		// Kept west of the way to the third stake (x >= 2798 north of y 4000), which it used to overlap
+		shortcutZone1 = new ZoneRequirement(
+			new Zone(new WorldPoint(2773, 3986, 0), new WorldPoint(2803, 4000, 0)),
+			new Zone(new WorldPoint(2773, 4001, 0), new WorldPoint(2795, 4007, 0)),
+			new Zone(new WorldPoint(2788, 3984, 0), new WorldPoint(2803, 3985, 0))
+		);
 		shortcutZone2 = ZoneRequirement.square(2773, 3998, 0, 2775, 3997, 0);
 		shortcutZone3 = ZoneRequirement.square(2772, 4002, 0, 2768, 3988, 0);
 
@@ -607,7 +613,23 @@ public class TheGraveyard extends BasicQuestHelper
 		unlockShortcut03 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_12, new WorldPoint(2773, 3997, 0), "Unlock the shortcut to the cave on Weissmere.", anyAxe);
 		unlockShortcut04 = new ObjectStep(this, ObjectID.GY_BRIDGE01_BROKEN03, new WorldPoint(2770, 3991, 0), "Unlock the shortcut to the cave on Weissmere.", anyAxe);
 		// [2026-12-08T21:45:16Z 7900] varbit GRAVEYARD_SHORTCUT_UNLOCKED (16978) 0 -> 1
-		unlockShortcut01.addSubSteps(unlockShortcut02, unlockShortcut03, unlockShortcut04);
+		// Without the shortcut, the way back to it after leaving Weissmere goes past the first three stakes again
+		cReturnToShortcut = new ConditionalStep(this, new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED01, new WorldPoint(2756, 3993, 0), ""),
+			"Go back across the wrecks past the third Echo of Ræun and unlock the shortcut to the cave.", anyAxe);
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake3Bridge2, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_1, new WorldPoint(2813, 3977, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake3Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_9, new WorldPoint(2808, 4000, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge8, new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge7, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_8, new WorldPoint(2806, 4002, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge6, new ObjectStep(this, ObjectID.GRAVEYARD_MAST_BALANCING_CLICK_1, new WorldPoint(2793, 4016, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge5, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_6, new WorldPoint(2788, 4021, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge4, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_5, new WorldPoint(2785, 4022, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge3, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_4, new WorldPoint(2778, 4025, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge2, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_3, new WorldPoint(2776, 4023, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake2Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_2, new WorldPoint(2771, 4021, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge3, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_1, new WorldPoint(2769, 4020, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge2, new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE01_VISIBLE, new WorldPoint(2766, 4017, 0), ""));
+		cReturnToShortcut.addStep(inWeissmereTopLevelStake1Bridge1, new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_13, new WorldPoint(2760, 4005, 0), ""));
+		unlockShortcut01.addSubSteps(unlockShortcut02, unlockShortcut03, unlockShortcut04, cReturnToShortcut);
 
 		var enterCave01 = new ObjectStep(this, ObjectID.GY_STAGING_DOOR, new WorldPoint(2762, 3970, 0), "");
 		var enterCave02 = new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED02, new WorldPoint(2770, 3988, 0), "");
@@ -871,6 +893,7 @@ public class TheGraveyard extends BasicQuestHelper
 		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone2), unlockShortcut03);
 		cPlantStakes.addStep(and(not(needToStake3), needShortcut, shortcutZone1), unlockShortcut02);
 		cPlantStakes.addStep(and(not(needToStake3), needShortcut, inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
+		cPlantStakes.addStep(and(not(needToStake3), needShortcut, inWeissmereTopLevel), cReturnToShortcut);
 
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge2), stake3Hop4);
 		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge1), stake3Hop3);
