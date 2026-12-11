@@ -429,7 +429,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToOlafToStartQuest.addDialogStep("Yes.");
 
 		// Get the parchment from the brine rat cavern if the user hasn't already brought it
-		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rate Cavern.", spade);
+		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rat Cavern.", spade);
 		digNextToWindsweptTree.setWhenToHighlight(DigStep.WhenToHighlight.OnTile);
 		var searchPainting = new ObjectStep(this, ObjectID.OLAF2_SKULL_PUZZLE_WALL, new WorldPoint(2707, 10147, 0), "Search the picture wall in the north room.");
 		var openGate = new ObjectStep(this, ObjectID.OLAF2_RUSTY_GATE_PUZZLE, new WorldPoint(2725, 10168, 0), "Open the gate on the walkway.");
@@ -508,9 +508,9 @@ public class TheGraveyard extends BasicQuestHelper
 
 		makeSoulEssence = new DetailedQuestStep(this, "Make soul essence by using your chisel or hammer on the soul runes. DON'T MAKE TOO MANY.", soulRunes.highlighted(), chisel.highlighted());
 
-		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
+		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 
-		var infuseStakesText = "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
+		var infuseStakesText = "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
 		infuseStakes2 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 		infuseStakes2_01 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(6).highlighted(), soulEssence.quantity(18), fireTalisman);
 		infuseStakes2_02 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(5).highlighted(), soulEssence.quantity(15), fireTalisman);
