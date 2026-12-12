@@ -272,11 +272,13 @@ public class TheGraveyard extends BasicQuestHelper
 		sampleRequirement = new ItemRequirement("Bucket", ItemID.BUCKET_EMPTY);
 		var passedParchmentPoint = new VarbitRequirement(VarbitID.GRAVEYARD, 8, Operation.GREATER_EQUAL);
 		olafsParchment = new ItemRequirement("Parchment", ItemID.OLAF2_ULFRIC_NOTE).alsoCheckBank().hideConditioned(passedParchmentPoint);
+		olafsParchment.setTooltip("Only needed if you have it, if not bring a spade.");
+		var hasParchment = new ItemRequirement("Parchment", ItemID.OLAF2_ULFRIC_NOTE).alsoCheckBank();
 
 		// 5000 coins to rent a boat
 		coins = new ItemRequirement("Coins", ItemID.COINS, 5000);
 
-		spade = new ItemRequirement("Spade", ItemID.SPADE).hideConditioned(passedParchmentPoint);
+		spade = new ItemRequirement("Spade", ItemID.SPADE).hideConditioned(or(passedParchmentPoint, hasParchment));
 
 		anyAxe = new ItemRequirement("Any axe", ItemCollections.AXES).canBeObtainedDuringQuest();
 
@@ -974,6 +976,7 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<ItemRequirement> getItemRecommended()
 	{
 		return List.of(
+			spade,
 			escapeTeleport
 		);
 	}
@@ -1035,7 +1038,8 @@ public class TheGraveyard extends BasicQuestHelper
 			cGetParchment,
 			talkToVolf
 		), List.of(
-			olafsParchment,
+			olafsParchment
+		), List.of(
 			spade
 		)));
 
