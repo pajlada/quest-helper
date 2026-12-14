@@ -307,7 +307,7 @@ public class KingsRansom extends BasicQuestHelper
 		takeForm = new DetailedQuestStep(this, new WorldPoint(2739, 3581, 1), "Pick up the address form.", addressForm);
 		searchBookcase = new ObjectStep(this, ObjectID.KR_SIN_BOOKCASE3A, new WorldPoint(2738, 3580, 1), "Search the west bookcase for a black knight helm.");
 		goDownstairsManor = new ObjectStep(this, ObjectID.MURDER_QIP_SPIRALSTAIRSTOP, new WorldPoint(2736, 3581, 1), "Go down the staircase.");
-		leaveWindow = new ObjectStep(this, ObjectID.MURDERWINDOW, new WorldPoint(2748, 3577, 0), "Step out of the window.");
+		leaveWindow = new ObjectStep(this, ObjectID.MURDERWINDOW, new WorldPoint(2748, 3577, 0), "Right-click break the window to leave.");
 		returnToGuard = new NpcStep(this, NpcID.MURDERGUARD, new WorldPoint(2741, 3561, 0), "Return to the guard with the 3 items.");
 		returnToGuard.addDialogSteps("I have proof that the Sinclairs have left.", "I have proof that links the Sinclairs to Camelot.", "I have proof of foul play.");
 
@@ -632,8 +632,8 @@ public class KingsRansom extends BasicQuestHelper
 			blackKnightBody,
 			blackKnightLeg,
 			granite,
-			animateRock
-			// TODO: add holy grail
+			animateRock,
+			holyGrail
 		)));
 
 		return sections;
