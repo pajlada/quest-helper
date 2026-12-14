@@ -250,7 +250,7 @@ public class KingsRansom extends BasicQuestHelper
 		hairclipOrLockpick.addAlternates(ItemID.KR_HAIRCLIP);
 
 		holyGrail = new ItemRequirement("Holy grail", ItemID.HOLY_GRAIL);
-		holyGrail.setTooltip("You can get another from the purple box on the table in Morgan la Faye's Keep");
+		holyGrail.setTooltip("You can get another from the purple box on the table in Morgan Le Faye's Keep");
 
 		granite = new ItemRequirement("Any granite", ItemID.ENAKH_GRANITE_SMALL);
 		granite.setDisplayMatchedItemName(true);
@@ -398,19 +398,19 @@ public class KingsRansom extends BasicQuestHelper
 		talkToCromperty.addDialogSteps("Chat.");
 
 		enterFortress = new ObjectStep(this, ObjectID.BKFORTRESSDOOR1, new WorldPoint(3016, 3514, 0),
-			"Enter the Black Knight Fortress wearing the bronze med helm and iron chainbody.",
+			"Enter the Black Knights' Fortress wearing the bronze med helm and iron chainbody.",
 			bronzeMedWorn, ironChainWorn, blackKnightHelm, blackKnightBody, blackKnightLeg, animateRock, holyGrail, granite);
 		enterWallInFortress = new ObjectStep(this, ObjectID.BKSECRETDOOR, new WorldPoint(3016, 3517, 0), "Enter the secret room wearing the black knight armour.",
 			blackKnightHelmWorn, blackKnightBodyWorn, blackKnightLegWorn, animateRock, holyGrail, granite);
-		goDownToArthur = new ObjectStep(this, ObjectID.KR_BKF_BASEMENT_LADDERTOP, new WorldPoint(3016, 3519, 0), "Enter the Black Knight Fortress basement.");
+		goDownToArthur = new ObjectStep(this, ObjectID.KR_BKF_BASEMENT_LADDERTOP, new WorldPoint(3016, 3519, 0), "Enter the Black Knights' Fortress basement.");
 		freeArthur = new ObjectStep(this, ObjectID.KR_ARTHUR_STATUE_MULTI, new WorldPoint(1867, 4233, 0), "Free King Arthur " +
 			"by using the animate rock scroll.", animateRock.highlighted(), holyGrail, granite);
 
-		enterFortressAfterFreeing = new ObjectStep(this, ObjectID.BKFORTRESSDOOR1, new WorldPoint(3016, 3514, 0), "Enter the Black Knight Fortress.",
+		enterFortressAfterFreeing = new ObjectStep(this, ObjectID.BKFORTRESSDOOR1, new WorldPoint(3016, 3514, 0), "Enter the Black Knights' Fortress.",
 			bronzeMedWorn, ironChainWorn, blackKnightHelm, blackKnightBody, blackKnightLeg);
 		enterWallInFortressAfterFreeing = new ObjectStep(this, ObjectID.BKSECRETDOOR, new WorldPoint(3016, 3517, 0), "Enter the secret room.",
 			blackKnightHelmWorn, blackKnightBodyWorn, blackKnightLegWorn, bronzeMed, ironChain);
-		enterBasementAfterFreeing = new ObjectStep(this, ObjectID.KR_BKF_BASEMENT_LADDERTOP, new WorldPoint(3016, 3519, 0), "Enter the Black Knight Fortress basement.");
+		enterBasementAfterFreeing = new ObjectStep(this, ObjectID.KR_BKF_BASEMENT_LADDERTOP, new WorldPoint(3016, 3519, 0), "Enter the Black Knights' Fortress basement.");
 		talkToArthur = new NpcStep(this, NpcID.KING_ARTHUR, new WorldPoint(1867, 4235, 0), "Talk to King Arthur in the basement.", bronzeMed, ironChain);
 		talkToArthur.addSubSteps(enterBasementAfterFreeing, enterFortressAfterFreeing, enterWallInFortressAfterFreeing);
 		talkToArthurInCamelot = new NpcStep(this, NpcID.KING_ARTHUR, new WorldPoint(2763, 3512, 0), "Talk to King Arthur in Camelot to finish the quest.");
